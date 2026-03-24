@@ -1,0 +1,8 @@
+[mcp_servers.feishu-notifier]
+type = "http"
+url = "https://example.com/mcp/feishu-notifier"
+headers = { Authorization = "Bearer your_api_key" }
+
+[mcp_servers.feishu-notifier.http_headers]
+Authorization = "Bearer your_api_key"
+

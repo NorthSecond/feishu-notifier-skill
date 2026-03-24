@@ -1,0 +1,5 @@
+interface:
+  display_name: "Feishu Notifier"
+  short_description: "Send Feishu notifications through local MCP"
+  default_prompt: "Use $feishu-notifier to send a Feishu/Lark notification through the local MCP server."
+
