@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "feishu-notifier": {
+      "type": "http",
+      "url": "https://example.com/mcp/feishu-notifier",
+      "headers": {
+        "Authorization": "Bearer your_api_key"
+      }
+    }
+  }
+}

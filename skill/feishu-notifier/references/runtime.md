@@ -1,6 +1,9 @@
 # Runtime
 
-Use a local `stdio` MCP server. Keep long-lived credentials in `~/.codex/config.toml` under `[mcp_servers.feishu-notifier.env]`.
+Use a local `stdio` MCP server. Keep long-lived credentials in your MCP configuration under `[mcp_servers.feishu-notifier.env]`.
+
+**Claude Code:** Add to your MCP configuration.
+**Codex:** Add to `~/.codex/config.toml`.
 
 ```toml
 [mcp_servers.feishu-notifier]

@@ -1,14 +1,14 @@
 # Feishu Notifier MCP
 
-Minimal Feishu/Lark notification delivery for Codex through a local `stdio` MCP server.
+Minimal Feishu/Lark notification delivery for AI coding assistants (Claude Code, Codex) through a local `stdio` MCP server.
 
 [简体中文 README](README.zh-CN.md)
 
 This repository packages three things:
 
 - A single-file `stdio` MCP server with no third-party Python dependencies
-- A Codex skill that tells the model when to call the MCP tool
-- Example Codex configuration and setup documentation
+- A skill that tells the model when to call the MCP tool
+- Example configuration and setup documentation for Claude Code and Codex
 
 The current implementation is intentionally narrow:
 
@@ -25,10 +25,10 @@ Many local environments do not already have a `send_feishu.py` helper script. Th
 ## Features
 
 - Standard-library-only Python implementation
-- Local `stdio` MCP server for Codex
+- Local `stdio` MCP server for Claude Code and Codex
 - Environment-based authentication with no hardcoded secrets
 - Optional default `receive_id` and `template_id`
-- Skill bundle ready to symlink into `~/.codex/skills`
+- Skill bundle ready to symlink into `~/.claude/skills` or `~/.codex/skills`
 - Example local and remote MCP configuration snippets
 
 ## Repository Layout
@@ -39,8 +39,10 @@ Many local environments do not already have a `send_feishu.py` helper script. Th
 │   ├── configuration.md
 │   └── security.md
 ├── examples/
-│   ├── codex-config.remote.toml
-│   └── codex-config.stdio.toml
+│   ├── mcp-config.remote.json
+│   ├── mcp-config.remote.toml
+│   ├── mcp-config.stdio.json
+│   └── mcp-config.stdio.toml
 ├── skill/
 │   └── feishu-notifier/
 │       ├── agents/openai.yaml
@@ -58,15 +60,49 @@ Many local environments do not already have a `send_feishu.py` helper script. Th
 
 ### 1. Install the skill
 
-Clone this repository, then symlink the shipped skill into Codex:
+Clone this repository, then symlink the shipped skill:
 
+**For Claude Code:**
+```bash
+ln -s "/path/to/feishu-notifier-mcp/skill/feishu-notifier" "$HOME/.claude/skills/feishu-notifier"
+```
+
+**For Codex:**
 ```bash
 ln -s "/path/to/feishu-notifier-mcp/skill/feishu-notifier" "$HOME/.codex/skills/feishu-notifier"
 ```
 
-### 2. Add the MCP server to Codex
+### 2. Add the MCP server
 
-Copy the contents of [examples/codex-config.stdio.toml](examples/codex-config.stdio.toml) into `~/.codex/config.toml` and replace the placeholder values.
+**For Claude Code (JSON format):**
+
+Edit `~/.claude.json`:
+
+```json
+{
+  "mcpServers": {
+    "feishu-notifier": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["/path/to/feishu-notifier-mcp/skill/feishu-notifier/scripts/server.py"],
+      "env": {
+        "FEISHU_APP_ID": "cli_xxx",
+        "FEISHU_APP_SECRET": "xxx",
+        "FEISHU_DEFAULT_RECEIVE_ID": "ou_xxx",
+        "FEISHU_DEFAULT_TEMPLATE_ID": "AA_xxx"
+      }
+    }
+  }
+}
+```
+
+**For Claude Code (TOML format):**
+
+Copy the contents of [examples/mcp-config.stdio.toml](examples/mcp-config.stdio.toml) into your MCP configuration and replace the placeholder values.
+
+**For Codex:**
+
+Copy the contents of [examples/mcp-config.stdio.toml](examples/mcp-config.stdio.toml) into `~/.codex/config.toml` and replace the placeholder values.
 
 Required secrets:
 
@@ -80,9 +116,9 @@ Optional defaults:
 - `FEISHU_RECEIVE_ID_TYPE` defaults to `open_id`
 - `FEISHU_TEMPLATE_VERSION` defaults to `1.0.0`
 
-### 3. Restart Codex
+### 3. Restart your AI assistant
 
-Codex needs a new session to discover the MCP server and the skill.
+Claude Code or Codex needs a new session to discover the MCP server and the skill.
 
 ### 4. Use the skill
 
@@ -129,7 +165,7 @@ Optional arguments:
 
 The configuration guide includes both:
 
-- Recommended local `stdio` Codex setup
+- Recommended local `stdio` setup for Claude Code and Codex
 - Remote authenticated MCP config examples using `Authorization` headers, following the same header-style pattern shown in Zhipu's MCP docs
 
 ## Security Model

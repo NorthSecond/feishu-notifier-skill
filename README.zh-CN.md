@@ -1,22 +1,14 @@
 # Feishu Notifier MCP
 
-一个面向 Codex 的最小化 Feishu/Lark 通知工具，通过本地 `stdio` MCP server 工作。
+一个面向 AI 编程助手（Claude Code、Codex）的最小化 Feishu/Lark 通知工具，通过本地 `stdio` MCP server 工作。
 
 [English README](README.md)
 
 这个仓库打包了三部分内容：
 
 - 一个不依赖第三方 Python 包的单文件 `stdio` MCP server
-- 一个告诉 Codex 何时调用该工具的 skill
-- 一套 Codex 配置示例和说明文档
-
-当前实现刻意保持很窄：
-
-- 只有一个工具：`send_feishu`
-- 只有一种发送链路：Feishu 应用凭据 -> 临时 `tenant_access_token` -> 模板卡片发送
-- 没有 token cache
-- 没有 retry
-- 没有 fallback transport
+- 一个告诉 AI 助手何时调用该工具的 skill
+- 一套 Claude Code 和 Codex 配置示例和说明文档
 
 ## 为什么有这个仓库
 
@@ -28,7 +20,7 @@
 - 本地 `stdio` MCP server
 - 基于环境变量鉴权，不硬编码密钥
 - 支持默认 `receive_id` 和 `template_id`
-- 可以直接软链接到 `~/.codex/skills`
+- 可以直接软链接到 `~/.claude/skills` 或 `~/.codex/skills`
 - 提供本地和远程 MCP 配置示例
 
 ## 仓库结构
@@ -39,8 +31,8 @@
 │   ├── configuration.md
 │   └── security.md
 ├── examples/
-│   ├── codex-config.remote.toml
-│   └── codex-config.stdio.toml
+│   ├── mcp-config.remote.toml
+│   └── mcp-config.stdio.toml
 ├── skill/
 │   └── feishu-notifier/
 │       ├── agents/openai.yaml
@@ -58,15 +50,49 @@
 
 ### 1. 安装 skill
 
-克隆仓库后，把 skill 软链接到 Codex：
+克隆仓库后，把 skill 软链接到你的 AI 助手：
 
+**Claude Code:**
+```bash
+ln -s "/path/to/feishu-notifier-mcp/skill/feishu-notifier" "$HOME/.claude/skills/feishu-notifier"
+```
+
+**Codex:**
 ```bash
 ln -s "/path/to/feishu-notifier-mcp/skill/feishu-notifier" "$HOME/.codex/skills/feishu-notifier"
 ```
 
-### 2. 在 Codex 中添加 MCP server
+### 2. 添加 MCP server
 
-把 [examples/codex-config.stdio.toml](examples/codex-config.stdio.toml) 的内容复制到 `~/.codex/config.toml`，然后替换里面的占位符。
+**Claude Code (JSON 格式):**
+
+编辑 `~/.claude.json`：
+
+```json
+{
+  "mcpServers": {
+    "feishu-notifier": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["/path/to/feishu-notifier-mcp/skill/feishu-notifier/scripts/server.py"],
+      "env": {
+        "FEISHU_APP_ID": "cli_xxx",
+        "FEISHU_APP_SECRET": "xxx",
+        "FEISHU_DEFAULT_RECEIVE_ID": "ou_xxx",
+        "FEISHU_DEFAULT_TEMPLATE_ID": "AA_xxx"
+      }
+    }
+  }
+}
+```
+
+**Claude Code (TOML 格式):**
+
+把 [examples/mcp-config.stdio.toml](examples/mcp-config.stdio.toml) 的内容复制到你的 MCP 配置中，然后替换里面的占位符。
+
+**Codex:**
+
+把 [examples/mcp-config.stdio.toml](examples/mcp-config.stdio.toml) 的内容复制到 `~/.codex/config.toml`，然后替换里面的占位符。
 
 必填密钥：
 
@@ -80,9 +106,9 @@ ln -s "/path/to/feishu-notifier-mcp/skill/feishu-notifier" "$HOME/.codex/skills/
 - `FEISHU_RECEIVE_ID_TYPE` 默认是 `open_id`
 - `FEISHU_TEMPLATE_VERSION` 默认是 `1.0.0`
 
-### 3. 重启 Codex
+### 3. 重启 AI 助手
 
-Codex 需要开启一个新会话，才能发现新的 MCP server 和 skill。
+Claude Code 或 Codex 需要开启一个新会话，才能发现新的 MCP server 和 skill。
 
 ### 4. 使用 skill
 
@@ -129,7 +155,7 @@ MCP server 暴露一个工具：
 
 配置文档覆盖两类场景：
 
-- 推荐的本地 `stdio` Codex 配置方式
+- 推荐的本地 `stdio` Claude Code 和 Codex 配置方式
 - 参考智谱 MCP 文档风格整理的远程带鉴权 MCP 配置示例
 
 ## 安全模型

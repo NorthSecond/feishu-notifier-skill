@@ -1,6 +1,6 @@
 ---
 name: feishu-notifier
-description: Send Feishu or Lark status notifications through a local stdio MCP server. Use when the user explicitly asks for Feishu/Lark alerts, completion notices, failure notices, benchmark summaries, deploy updates, or other task-status notifications, especially in environments that do not already provide a send_feishu helper script.
+description: Use when the user explicitly asks for Feishu/Lark notifications, alerts, completion notices, failure notices, benchmark summaries, deploy updates, or task-status notifications. Triggers when user mentions "feishu", "lark", or requests notification delivery through the local stdio MCP server.
 ---
 
 # Feishu Notifier

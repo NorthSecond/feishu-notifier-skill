@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "feishu-notifier": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["/absolute/path/to/feishu-notifier-mcp/skill/feishu-notifier/scripts/server.py"],
+      "env": {
+        "FEISHU_APP_ID": "cli_xxx",
+        "FEISHU_APP_SECRET": "xxx",
+        "FEISHU_DEFAULT_RECEIVE_ID": "ou_xxx",
+        "FEISHU_DEFAULT_TEMPLATE_ID": "AA_xxx",
+        "FEISHU_RECEIVE_ID_TYPE": "open_id",
+        "FEISHU_TEMPLATE_VERSION": "1.0.0"
+      }
+    }
+  }
+}
